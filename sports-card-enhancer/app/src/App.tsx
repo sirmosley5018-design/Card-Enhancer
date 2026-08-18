@@ -12,7 +12,12 @@ import { BatchUploader } from './components/BatchUploader';
 import { JobMonitor } from './components/JobMonitor';
 import { ImagePreview } from './components/ImagePreview';
 import { EnhancementSettings } from './components/EnhancementSettings';
-import { apiService, type JobStatus, type EnhancementSettings as SettingsType } from './services/api';
+import {
+  apiService,
+  type EnhancementSettings as SettingsType,
+  type JobStatus,
+  type JobStatusResponse,
+} from './services/api';
 
 export interface ProcessingJob {
   id: string;
@@ -48,6 +53,24 @@ function App() {
     output_dpi: 300
   });
 
+  const updateJobStatus = useCallback((jobId: string, status: JobStatusResponse) => {
+    const results = status.images.flatMap(image => (
+      image.processed_path ? [image.processed_path] : []
+    ));
+
+    setJobs(prev => prev.map(job => {
+      if (job.id === jobId) {
+        return {
+          ...job,
+          status: status.status,
+          progress: status.progress,
+          results,
+        };
+      }
+      return job;
+    }));
+  }, []);
+
   // Poll for job status updates
   useEffect(() => {
     const interval = setInterval(async () => {
@@ -64,21 +87,7 @@ function App() {
     }, 2000);
 
     return () => clearInterval(interval);
-  }, [jobs]);
-
-  const updateJobStatus = (jobId: string, status: any) => {
-    setJobs(prev => prev.map(job => {
-      if (job.id === jobId) {
-        return {
-          ...job,
-          status: status.status,
-          progress: status.progress,
-          results: status.images?.filter((img: any) => img.processed_path).map((img: any) => img.processed_path)
-        };
-      }
-      return job;
-    }));
-  };
+  }, [jobs, updateJobStatus]);
 
   const handleFilesSelected = useCallback(async (files: File[]) => {
     try {
