@@ -1,6 +1,14 @@
-import { useRef, useMemo, useCallback } from 'react';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import { useRef, useMemo } from 'react';
+import { Canvas, useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
+
+function createSeededRandom(seed: number) {
+  let state = seed >>> 0;
+  return () => {
+    state = (state * 1664525 + 1013904223) >>> 0;
+    return state / 0x100000000;
+  };
+}
 
 // Advanced holographic grid with wave distortion
 function HolographicGrid() {
@@ -143,33 +151,35 @@ function FloatingParticles() {
   const particleCount = 150;
 
   const [positions, colors, sizes] = useMemo(() => {
+    const random = createSeededRandom(0xc4d3a11);
     const pos = new Float32Array(particleCount * 3);
     const col = new Float32Array(particleCount * 3);
     const siz = new Float32Array(particleCount);
     
     for (let i = 0; i < particleCount; i++) {
-      pos[i * 3] = (Math.random() - 0.5) * 25;
-      pos[i * 3 + 1] = (Math.random() - 0.5) * 15;
-      pos[i * 3 + 2] = (Math.random() - 0.5) * 15;
+      pos[i * 3] = (random() - 0.5) * 25;
+      pos[i * 3 + 1] = (random() - 0.5) * 15;
+      pos[i * 3 + 2] = (random() - 0.5) * 15;
       
       // Random color between cyan and magenta
-      const t = Math.random();
+      const t = random();
       col[i * 3] = t < 0.5 ? 0 : 1; // R
       col[i * 3 + 1] = t < 0.5 ? 1 : 0; // G
       col[i * 3 + 2] = 1; // B
       
-      siz[i] = Math.random() * 0.08 + 0.02;
+      siz[i] = random() * 0.08 + 0.02;
     }
     
     return [pos, col, siz];
   }, []);
 
   const velocities = useMemo(() => {
+    const random = createSeededRandom(0x71a11c5);
     const vel = new Float32Array(particleCount * 3);
     for (let i = 0; i < particleCount; i++) {
-      vel[i * 3] = (Math.random() - 0.5) * 0.008;
-      vel[i * 3 + 1] = Math.random() * 0.015 + 0.005;
-      vel[i * 3 + 2] = (Math.random() - 0.5) * 0.008;
+      vel[i * 3] = (random() - 0.5) * 0.008;
+      vel[i * 3 + 1] = random() * 0.015 + 0.005;
+      vel[i * 3 + 2] = (random() - 0.5) * 0.008;
     }
     return vel;
   }, []);
@@ -345,12 +355,13 @@ function DataStreams() {
   const lineCount = 20;
 
   const lines = useMemo(() => {
-    return Array.from({ length: lineCount }, (_, i) => ({
-      x: (Math.random() - 0.5) * 20,
-      z: (Math.random() - 0.5) * 10 - 5,
-      speed: Math.random() * 0.05 + 0.02,
-      length: Math.random() * 3 + 1,
-      delay: Math.random() * 10
+    const random = createSeededRandom(0xda7a57ea);
+    return Array.from({ length: lineCount }, () => ({
+      x: (random() - 0.5) * 20,
+      z: (random() - 0.5) * 10 - 5,
+      speed: random() * 0.05 + 0.02,
+      length: random() * 3 + 1,
+      delay: random() * 10
     }));
   }, []);
 
